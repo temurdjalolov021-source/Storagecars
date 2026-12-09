@@ -126,8 +126,8 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
   <div class="brand">CHERRY ANDIJON<b id="lt">Склад</b></div>
   <div class="seg" role="group"><button type="button" id="mIn" aria-pressed="true"></button><button type="button" id="mUp" aria-pressed="false"></button></div>
   <form id="lf" autocomplete="on">
-    <label><span id="lLg"></span><input id="lg" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-    <label><span id="lPw"></span><input id="pw" type="password" autocomplete="current-password" required></label>
+    <label><span id="lLg"></span><input id="lg" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label><span id="lPw"></span><input id="pw" name="password" type="password" autocomplete="current-password" required></label>
     <label><span id="lRc"></span><input id="rc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
     <p class="hint" id="lHint"></p>
     <p class="err" id="le" role="alert"></p>
@@ -186,7 +186,10 @@ const PH=[['front','Спереди','Oldidan'],['back','Сзади','Orqadan'],[
 /* ---------- аккаунт ---------- */
 let A={uid:'',rt:'',tok:'',exp:0,login:'',room:''};
 try{const a=JSON.parse(LS.g('chv_a')||'null');if(a&&a.uid&&a.rt&&a.room)A=Object.assign(A,a)}catch(e){}
-const save=()=>LS.s('chv_a',A.rt?JSON.stringify(A):null);
+const IDB={o(){return new Promise((res,rej)=>{try{const r=indexedDB.open('chv',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}})},
+ async s(v){try{const d=await IDB.o();const tx=d.transaction('k','readwrite');v?tx.objectStore('k').put(v,'a'):tx.objectStore('k').delete('a')}catch(e){}},
+ async g(){try{const d=await IDB.o();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('a');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}};
+const save=()=>{const v=A.rt?JSON.stringify(A):null;LS.s('chv_a',v);IDB.s(v)};
 const ERR={EMAIL_EXISTS:'Такой логин уже занят. Выберите другой или войдите',INVALID_LOGIN_CREDENTIALS:'Неверный логин или пароль',INVALID_PASSWORD:'Неверный логин или пароль',EMAIL_NOT_FOUND:'Неверный логин или пароль',
  WEAK_PASSWORD:null,TOO_MANY_ATTEMPTS_TRY_LATER:'Слишком много попыток, подождите немного',USER_DISABLED:'Аккаунт отключён',OPERATION_NOT_ALLOWED:'В облаке не включён вход по логину и паролю'};
 const normCode=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
@@ -204,7 +207,7 @@ const perm=()=>{const e=new Error('perm');e.code='perm';return e},net=()=>{const
 async function ensureTok(){if(A.tok&&A.exp>Date.now()+120000)return;if(!await refresh()){if(!A.rt)throw perm();if(!A.tok||A.exp<Date.now())throw net()}}
 const url=p=>FB+'/'+p+'.json?auth='+encodeURIComponent(A.tok);
 async function fget(path){await ensureTok();let r;
- try{r=await fetch(url(path));if((r.status===401||r.status===403)&&await refresh())r=await fetch(url(path))}catch(e){throw net()}
+ try{r=await fetch(url(path));if(r.status===401||r.status===403){if(await refresh())r=await fetch(url(path));else if(A.rt)throw net()}}catch(e){throw net()}
  if(r.status===401||r.status===403)throw perm();if(!r.ok)throw net();return r.json()}
 
 /* ---------- вход ---------- */
@@ -226,12 +229,13 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
   if(room.length!==12)throw new Error(t('needCode'));
   let r;try{r=await fetch(FB+'/rooms/'+room+'/members/'+A.uid+'.json?auth='+encodeURIComponent(A.tok),{method:'PUT',body:'true'})}catch(x){throw new Error(t('noNet'))}
   if(!r.ok)throw new Error(t('noAccess'));
-  A.room=room;save();fetch(FB+'/accounts/'+A.uid+'.json?auth='+encodeURIComponent(A.tok),{method:'PATCH',body:JSON.stringify({room,login:l})}).catch(()=>{});
+  A.room=room;save();LS.s('chv_l',l);LS.s('chv_r',room);fetch(FB+'/accounts/'+A.uid+'.json?auth='+encodeURIComponent(A.tok),{method:'PATCH',body:JSON.stringify({room,login:l})}).catch(()=>{});
   $('pw').value='';start()}
  catch(x){A={uid:'',rt:'',tok:'',exp:0,login:'',room:''};save();er.textContent=x.message||t('noNet')}
  busy=0;$('go').disabled=false;txt()});
 
-function logout(msg){stop();A={uid:'',rt:'',tok:'',exp:0,login:'',room:''};save();LS.s('chv_c',null);cars=[];PC.clear();$('app').hidden=true;$('login').hidden=false;$('le').textContent=msg||'';$('sheet').hidden=true}
+function prefill(){const l=LS.g('chv_l'),r=LS.g('chv_r');if(l&&!$('lg').value)$('lg').value=l;if(r&&!$('rc').value)$('rc').value=fmtCode(r);if(l)$('pw').focus()}
+function logout(msg){stop();A={uid:'',rt:'',tok:'',exp:0,login:'',room:''};save();LS.s('chv_c',null);cars=[];PC.clear();$('app').hidden=true;$('login').hidden=false;prefill();$('le').textContent=msg||'';$('sheet').hidden=true}
 $('out').onclick=()=>logout('');
 
 /* ---------- данные ---------- */
@@ -306,7 +310,11 @@ $('th').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')
 
 /* ---------- запуск ---------- */
 setMode('in');
-if(A.rt&&A.room)start();else $('login').hidden=false;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+(async()=>{
+ if(!(A.rt&&A.room)){const v=await IDB.g();try{const a=JSON.parse(v||'null');if(a&&a.uid&&a.rt&&a.room){A=Object.assign(A,a);save()}}catch(e){}}
+ if(A.rt&&A.room)start();else{$('login').hidden=false;prefill();const m=(location.hash+location.search).match(/[#?&]code=([A-Za-z0-9-]{12,20})/);if(m&&!$('rc').value)$('rc').value=fmtCode(normCode(m[1]))}
+})();
 </script>
 </body>
 </html>
