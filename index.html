@@ -7,11 +7,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cherry склад">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Cherry Andijon · Склад</title>
 <style>
 /* Сетка карточек машин, фильтры сверху, подробности выезжают снизу. Тёмная тема как в приложении, светлая по настройке телефона. */
-:root{--bg:#f3f4f6;--card:#fff;--fg:#14181f;--mut:#667180;--line:#e0e4ea;--acc:#d96800;--accfg:#fff;--warn:#a85f00;--warnbg:#fff1d6;--ok:#16794a;--shadow:0 1px 2px #0001;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e12;--card:#12161c;--fg:#eef1f5;--mut:#98a2b0;--line:#222932;--acc:#ff8a00;--accfg:#111;--warn:#ffd166;--warnbg:#ffd16622;--ok:#4fd18b;--shadow:none;color-scheme:dark}}
+:root{--bg:#f7f5f2;--card:#fff;--fg:#1c2025;--mut:#6f7782;--line:#e7e3dd;--acc:#c8631a;--accfg:#fff;--warn:#a85f00;--warnbg:#fff1d6;--ok:#16794a;--shadow:0 1px 2px #0001;color-scheme:light}
 :root[data-theme="dark"]{--bg:#0b0e12;--card:#12161c;--fg:#eef1f5;--mut:#98a2b0;--line:#222932;--acc:#ff8a00;--accfg:#111;--warn:#ffd166;--warnbg:#ffd16622;--ok:#4fd18b;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -36,15 +39,14 @@ input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--lin
 .btn{border:0;border-radius:12px;padding:14px;background:var(--acc);color:var(--accfg);font-weight:700}
 .btn:disabled{opacity:.55}
 .err{color:#d6322c;font-size:14px;min-height:1.3em;margin:0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff7a73}}
 
 /* шапка и фильтры */
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 8px;display:grid;gap:10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.02em}
+.top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.02em}
 .top small{display:block;color:var(--mut);font-size:12px;font-weight:400;letter-spacing:0;margin-top:1px}
-.tb{display:flex;gap:6px}
+.tb{display:flex;gap:6px;flex:none}.top h1{white-space:nowrap;min-width:0}.top>div:first-child{min-width:0}
 .ib{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:40px;height:40px;padding:0 10px;font-weight:600;font-size:13px;display:grid;place-items:center}
 .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .search{position:relative}
@@ -102,11 +104,25 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 .dn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dn b{display:block;color:var(--mut);font-size:12px;font-weight:500;margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#grid{display:grid;grid-template-columns:1fr;gap:8px;padding-block:6px 40px}
+@media (min-width:760px){#grid{grid-template-columns:1fr 1fr}}
+.car{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;box-shadow:none}
+.sw{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #0002;box-shadow:inset 0 0 0 3px #fff8}
+.in{flex:1;min-width:0;display:grid;gap:1px}
+.l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.l1 b{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.l1 em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.l2{font:600 13px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;overflow-wrap:anywhere}
+.l3{font-size:13px;color:var(--mut)}
+.l3 i{font-style:normal;color:var(--warn);font-weight:700}
+.ch{color:var(--mut);font-size:22px;flex:none;line-height:1}
 </style>
 </head>
 <body>
 
 <main id="login" hidden>
+  <img src="icon-192.png" alt="Chery" width="72" height="72" style="border-radius:16px;box-shadow:0 1px 4px #0003">
   <div class="brand">CHERRY ANDIJON<b id="lt">Склад</b></div>
   <div class="seg" role="group"><button type="button" id="mIn" aria-pressed="true"></button><button type="button" id="mUp" aria-pressed="false"></button></div>
   <form id="lf" autocomplete="on">
@@ -126,6 +142,7 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
       <h1>Cherry Andijon<small id="upd"></small></h1>
       <div class="tb">
         <button class="ib" id="lang2" type="button"></button>
+        <button class="ib" id="th" type="button" aria-label="Тема"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
         <button class="ib" id="rf" type="button" aria-label="Обновить"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button>
         <button class="ib" id="out" type="button" aria-label="Выйти"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
       </div>
@@ -195,7 +212,7 @@ let mode='in',busy=0;
 function setMode(m){mode=m;$('mIn').setAttribute('aria-pressed',m==='in');$('mUp').setAttribute('aria-pressed',m==='up');$('pw').autocomplete=m==='in'?'current-password':'new-password';txt()}
 function txt(){document.documentElement.lang=lang;$('lt').textContent=t('lt');$('mIn').textContent=t('in');$('mUp').textContent=t('up');$('lLg').textContent=t('lg');$('lPw').textContent=t('pw');$('lRc').textContent=t('rc');
  $('lHint').textContent=mode==='in'?t('hIn'):t('hUp');$('go').textContent=busy?t('wait'):mode==='in'?t('goIn'):t('goUp');$('q').placeholder=t('search');
- $('lang1').textContent=$('lang2').textContent=lang==='ru'?'Oʻzbekcha':'Русский';$('rf').setAttribute('aria-label','↻');if(!$('app').hidden)render()}
+ $('lang1').textContent=lang==='ru'?'Oʻzbekcha':'Русский';$('lang2').textContent=lang==='ru'?'UZ':'RU';$('rf').setAttribute('aria-label','↻');if(!$('app').hidden)render()}
 function toggleLang(){lang=lang==='ru'?'uz':'ru';LS.s('chv_lang',lang);txt();updTxt()}
 $('lang1').onclick=$('lang2').onclick=toggleLang;$('mIn').onclick=()=>setMode('in');$('mUp').onclick=()=>setMode('up');
 $('rc').addEventListener('input',e=>{const c=normCode(e.target.value);e.target.value=fmtCode(c)});
@@ -243,14 +260,8 @@ function chips(){const brands=[...new Set(cars.map(c=>c.mk))].sort();if(F.brand!
  const nb=filtered('b'),nz=filtered('z');
  $('cb').innerHTML=brands.length>1?`<button class="chip" data-b="all" aria-pressed="${F.brand==='all'}">${t('all')}<span>${nb.length}</span></button>`+brands.map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${F.brand===b}">${esc(b)}<span>${nb.filter(c=>c.mk===b).length}</span></button>`).join(''):'';
  $('cz').innerHTML=`<button class="chip" data-z="all" aria-pressed="${F.zone==='all'}">${t('all')}<span>${nz.length}</span></button>`+ZO.map(z=>`<button class="chip" data-z="${z}" aria-pressed="${F.zone===z}">${esc(zn(z))}<span>${nz.filter(c=>c.zone===z).length}</span></button>`).join('')}
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);thumb(e.target)}}),{rootMargin:'250px'}):null;
-function firstKey(c){for(const k of['front','left','right','back'])if(c.ph[k])return k;return null}
-function thumb(el){const c=cars.find(x=>x.id===el.dataset.id);if(!c)return;const k=firstKey(c);if(!k)return;
- photo(c.id,k,c.ph[k]).then(d=>{if(d&&el.isConnected){const im=el.querySelector('img');im.src=d;im.onload=()=>im.classList.add('on')}}).catch(()=>{})}
 function render(){chips();const L=filtered();
- $('grid').innerHTML=L.length?L.map(c=>`<button class="car" type="button" data-id="${esc(c.id)}"><div class="ph" data-id="${esc(c.id)}"><span>${esc((c.mk[0]||'')+(c.mo[0]||''))}</span><img alt=""><i class="zb">${esc(zn(c.zone))}</i>${bad(c)?'<i class="wb">⚠</i>':''}</div>
- <div class="meta"><span class="mk">${esc(c.mk)}</span><span class="mo">${esc(c.mo)}</span><span class="tr">${esc(c.trim)}</span><div class="r"><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.colN)} · ${c.km.toLocaleString('ru-RU')} ${t('kmu')}</div></div></button>`).join(''):`<div class="empty">${t('empty')}</div>`;
- $('grid').querySelectorAll('.ph').forEach(el=>io?io.observe(el):thumb(el))}
+ $('grid').innerHTML=L.length?L.map(c=>`<button class="car" type="button" data-id="${esc(c.id)}"><i class="sw" style="background:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(c.mo)}${c.trim?' '+esc(c.trim):''}</b><em>${esc(zn(c.zone))}</em></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3">${esc(c.mk)} · ${esc(c.colN||'—')}${bad(c)?' · <i>⚠</i>':''}</div></div><span class="ch">›</span></button>`).join(''):`<div class="empty">${t('empty')}</div>`}
 $('cb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F.brand=b.dataset.b;render()}};
 $('cz').onclick=e=>{const b=e.target.closest('[data-z]');if(b){F.zone=b.dataset.z;render()}};
 $('q').addEventListener('input',e=>{F.q=e.target.value;render()});
@@ -287,6 +298,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)
 function copy(v,b){const ok=()=>{const o=b.textContent;b.textContent=t('copied');setTimeout(()=>{b.textContent=o},1400)};
  try{navigator.clipboard.writeText(v).then(ok,fb)}catch(e){fb()}
  function fb(){const i=document.createElement('input');i.value=v;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()}}
+
+/* ---------- тема ---------- */
+function setTh(v){if(v)document.documentElement.setAttribute('data-theme',v);document.querySelector('meta[name=theme-color]').content=v==='dark'?'#0b0e12':'#f7f5f2'}
+setTh(LS.g('chv_th')==='dark'?'dark':'light');
+$('th').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';LS.s('chv_th',n);setTh(n)};
 
 /* ---------- запуск ---------- */
 setMode('in');
