@@ -117,6 +117,38 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 .l3{font-size:13px;color:var(--mut)}
 .l3 i{font-style:normal;color:var(--warn);font-weight:700}
 .ch{color:var(--mut);font-size:22px;flex:none;line-height:1}
+
+/* движение: список, шторка, истории */
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fo{to{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}60%{transform:translateY(-1.5%)}to{transform:none}}
+@keyframes down{to{transform:translateY(100%)}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.an .car{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}
+.car,.chip,.ib{transition:transform .15s,background .2s,color .2s,border-color .2s}
+.car:active{transform:scale(.97)}.chip:active,.ib:active{transform:scale(.92)}
+.sk{height:76px;border-radius:14px;background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+#sheet{animation:fi .25s}#panel{animation:up .5s cubic-bezier(.2,.9,.25,1)}
+#sheet.out{animation:fo .2s forwards}#sheet.out #panel{animation:down .2s ease-in forwards}
+#panel{overscroll-behavior:contain}
+.st{position:relative;aspect-ratio:3/2;background:var(--line);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.st figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .35s;display:grid;place-items:center;color:var(--mut);font-size:13px;pointer-events:none}
+.st figure.on{opacity:1}
+.st figure.ld{background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+.st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.st img.rd{opacity:1}
+.st figure.on img{animation:kb 5s linear forwards}
+.bars{position:absolute;left:10px;right:58px;top:12px;display:flex;gap:4px;z-index:2;pointer-events:none}
+.bars i{flex:1;height:3px;border-radius:2px;background:#fff6;overflow:hidden}
+.bars b{display:block;height:100%;width:0;background:#fff}
+.bars i.done b{width:100%}.bars i.on b{animation:fill 4s linear forwards}
+#panel.hold .bars i.on b,#panel.hold .st figure.on img{animation-play-state:paused}
+.spin svg{animation:spin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.an .car,#sheet,#panel,.st figure.on img,.bars i.on b,.sk,.st figure.ld{animation:none!important}.bars i.on b{width:100%}}
 </style>
 </head>
 <body>
@@ -246,10 +278,11 @@ function clean(id,c){if(!c||typeof c!=='object'||c.del||c.sold||c.way||!ZN[c.zon
  return{id,mk:str(c.mk),mo:str(c.mo),trim:str(c.trim),col:/^#[0-9a-f]{3,8}$/i.test(c.col)?c.col:'#888888',colN:str(c.colN),vin:str(c.vin),km:+c.km||0,zone:c.zone,dt:str(c.dt),dmg:d.map(str),dn:str(c.dn),ph:c.ph&&typeof c.ph==='object'?c.ph:{}}}
 function setCars(o){cars=Object.keys(o||{}).map(id=>clean(id,o[id])).filter(Boolean).sort((a,b)=>ZO.indexOf(a.zone)-ZO.indexOf(b.zone)||a.mk.localeCompare(b.mk)||a.mo.localeCompare(b.mo))}
 async function load(){
+ $('rf').classList.add('spin');
  try{const o=await fget('rooms/'+A.room+'/cars');setCars(o);updAt=Date.now();offline=false;LS.s('chv_c',JSON.stringify({at:updAt,o:Object.keys(o||{}).reduce((m,k)=>{const c=clean(k,o[k]);if(c)m[k]=c;return m},{})}))}
  catch(e){if(e.code==='perm'){return logout(t('lost'))}offline=true}
- render();updTxt()}
-function start(){$('login').hidden=true;$('app').hidden=false;
+ LOADING=false;$('rf').classList.remove('spin');render();updTxt()}
+function start(){$('login').hidden=true;$('app').hidden=false;ANIM=true;LOADING=true;lastHtml='';
  try{const c=JSON.parse(LS.g('chv_c')||'null');if(c&&c.o){cars=Object.keys(c.o).map(k=>clean(k,c.o[k])).filter(Boolean);updAt=c.at||0}}catch(e){}
  txt();render();updTxt();load();stop();timer=setInterval(()=>{if(!document.hidden)load()},30000)}
 function stop(){clearInterval(timer)}
@@ -264,12 +297,16 @@ function chips(){const brands=[...new Set(cars.map(c=>c.mk))].sort();if(F.brand!
  const nb=filtered('b'),nz=filtered('z');
  $('cb').innerHTML=brands.length>1?`<button class="chip" data-b="all" aria-pressed="${F.brand==='all'}">${t('all')}<span>${nb.length}</span></button>`+brands.map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${F.brand===b}">${esc(b)}<span>${nb.filter(c=>c.mk===b).length}</span></button>`).join(''):'';
  $('cz').innerHTML=`<button class="chip" data-z="all" aria-pressed="${F.zone==='all'}">${t('all')}<span>${nz.length}</span></button>`+ZO.map(z=>`<button class="chip" data-z="${z}" aria-pressed="${F.zone===z}">${esc(zn(z))}<span>${nz.filter(c=>c.zone===z).length}</span></button>`).join('')}
-function render(){chips();const L=filtered();
- $('grid').innerHTML=L.length?L.map(c=>`<button class="car" type="button" data-id="${esc(c.id)}"><i class="sw" style="background:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(c.mo)}${c.trim?' '+esc(c.trim):''}</b><em>${esc(zn(c.zone))}</em></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3">${esc(c.mk)} · ${esc(c.colN||'—')}${bad(c)?' · <i>⚠</i>':''}</div></div><span class="ch">›</span></button>`).join(''):`<div class="empty">${t('empty')}</div>`}
-$('cb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F.brand=b.dataset.b;render()}};
-$('cz').onclick=e=>{const b=e.target.closest('[data-z]');if(b){F.zone=b.dataset.z;render()}};
+let ANIM=true,LOADING=true,lastHtml='';
+function render(){chips();const L=filtered();let h;
+ if(LOADING&&!cars.length)h=Array(6).fill('<div class="sk"></div>').join('');
+ else h=L.length?L.map((c,i)=>`<button class="car" type="button" style="--i:${Math.min(i,12)}" data-id="${esc(c.id)}"><i class="sw" style="background:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(c.mo)}${c.trim?' '+esc(c.trim):''}</b><em>${esc(zn(c.zone))}</em></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3">${esc(c.mk)} · ${esc(c.colN||'—')}${bad(c)?' · <i>⚠</i>':''}</div></div><span class="ch">›</span></button>`).join(''):`<div class="empty">${t('empty')}</div>`;
+ const an=ANIM;ANIM=false;if(h===lastHtml&&!an)return;lastHtml=h;$('grid').classList.toggle('an',an);$('grid').innerHTML=h}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}};
+$('cb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F.brand=b.dataset.b;ANIM=true;buzz();render()}};
+$('cz').onclick=e=>{const b=e.target.closest('[data-z]');if(b){F.zone=b.dataset.z;ANIM=true;buzz();render()}};
 $('q').addEventListener('input',e=>{F.q=e.target.value;render()});
-$('grid').onclick=e=>{const b=e.target.closest('.car');if(b)openCar(b.dataset.id)};
+$('grid').onclick=e=>{const b=e.target.closest('.car');if(b){buzz();openCar(b.dataset.id)}};
 
 /* ---------- фото: по одной, не больше трёх загрузок сразу ---------- */
 const PC=new Map();let act=0;const wait=[];
@@ -281,21 +318,39 @@ function photo(id,k,h){const key=id+'_'+k,c=PC.get(key);if(c&&c.h===h)return c.p
 /* ---------- подробности ---------- */
 let openId=null;
 function openCar(id){const c=cars.find(x=>x.id===id);if(!c)return;openId=id;
- const keys=PH.filter(p=>c.ph[p[0]]),dm=bad(c);
- const slides=keys.length?keys.map((p,i)=>`<figure data-k="${p[0]}"><span>${t('noPhoto')}</span><img alt="${esc(c.mk+' '+c.mo)}"><i class="cap">${esc(lang==='uz'?p[2]:p[1])}</i></figure>`).join(''):`<figure><span>${t('noPhoto')}</span></figure>`;
+ const keys=PH.filter(p=>c.ph[p[0]]),dm=bad(c),n=keys.length;
+ const slides=n?keys.map(p=>`<figure class="ld" data-k="${p[0]}"><img alt="${esc(c.mk+' '+c.mo)}"><i class="cap">${esc(lang==='uz'?p[2]:p[1])}</i></figure>`).join(''):`<figure class="on"><span>${t('noPhoto')}</span></figure>`;
+ const bars=n>1?`<div class="bars">${keys.map(()=>'<i><b></b></i>').join('')}</div>`:'';
  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
- $('panel').innerHTML=`<div class="gal"><button class="x" type="button" id="sx" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sl" id="sl">${slides}</div>${keys.length>1?`<i class="cnt" id="cnt">1 / ${keys.length}</i>`:''}</div>
+ $('panel').innerHTML=`<div class="gal"><button class="x" type="button" id="sx" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${bars}<div class="st" id="sl">${slides}</div></div>
  <div class="det"><h2><small>${esc(c.mk)}</small>${esc(c.mo)}${c.trim?`<span class="tr" style="display:block;font-weight:400">${esc(c.trim)}</span>`:''}</h2>
  <dl>${row(t('color'),`<i class="dot" style="background:${esc(c.col)}"></i>${esc(c.colN||'—')}`)}${row(t('vin'),c.vin?`${esc(c.vin)}<button class="cp" type="button" id="cp">${t('copy')}</button>`:'—')}${row(t('km'),c.km.toLocaleString('ru-RU')+' '+t('kmu'))}${row(t('zone'),esc(zn(c.zone)))}${row(t('arr'),esc(c.dt)||'')}
  ${row(t('body'),`<span class="tags">${dm?c.dmg.filter(d=>d&&d!=='Без повреждений').map(d=>`<span class="tag">${esc(d)}</span>`).join(''):`<span class="tag ok">${t('noDmg')}</span>`}</span>`)}</dl>
  ${c.dn?`<div class="dn"><b>${t('dn')}</b>${esc(c.dn)}</div>`:''}</div>`;
- $('sheet').hidden=false;document.body.style.overflow='hidden';history.pushState({sheet:1},'');
+ const sh=$('sheet'),pn=$('panel');sh.classList.remove('out');pn.style.transform='';pn.style.transition='';pn.classList.remove('hold');pn.scrollTop=0;
+ sh.hidden=false;document.body.style.overflow='hidden';history.pushState({sheet:1},'');
  $('sx').onclick=()=>closeSheet();
  const cp=$('cp');if(cp)cp.onclick=()=>copy(c.vin,cp);
- const sl=$('sl');if($('cnt'))sl.onscroll=()=>{$('cnt').textContent=(Math.round(sl.scrollLeft/sl.clientWidth)+1)+' / '+keys.length};
- sl.querySelectorAll('figure[data-k]').forEach(f=>{const k=f.dataset.k;photo(c.id,k,c.ph[k]).then(d=>{if(d&&f.isConnected){f.querySelector('span').remove();f.querySelector('img').src=d}}).catch(()=>{})})}
+ /* истории: нажатие справа вперёд, слева назад, удержание ставит на паузу, свайп листает */
+ const st=$('sl'),figs=[...st.querySelectorAll('figure')],bs=[...pn.querySelectorAll('.bars i')];let cur=0,t0=0,x0=0;
+ const rs=el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''};
+ function go(i){cur=Math.max(0,Math.min(figs.length-1,i));figs.forEach((f,j)=>{f.classList.toggle('on',j===cur);const im=f.querySelector('img');if(im)rs(im)});bs.forEach((b,j)=>{b.className=j<cur?'done':j===cur?'on':'';rs(b.firstChild)})}
+ bs.forEach(b=>b.firstChild.addEventListener('animationend',()=>{if(cur<figs.length-1)go(cur+1)}));
+ st.onpointerdown=e=>{t0=Date.now();x0=e.clientX;pn.classList.add('hold')};
+ st.onpointerup=e=>{pn.classList.remove('hold');const dx=e.clientX-x0,dt=Date.now()-t0;
+  if(Math.abs(dx)>40&&dt<700)go(cur+(dx<0?1:-1));
+  else if(dt<250&&Math.abs(dx)<12){const r=st.getBoundingClientRect();go(e.clientX-r.left<r.width*.35?cur-1:cur+1)}};
+ st.onpointercancel=st.onpointerleave=()=>pn.classList.remove('hold');
+ go(0);
+ /* свайп вниз закрывает шторку */
+ let sy=0,dy=0,drag=false;
+ pn.ontouchstart=e=>{if(pn.scrollTop<=0){sy=e.touches[0].clientY;drag=true;dy=0}};
+ pn.ontouchmove=e=>{if(!drag)return;dy=e.touches[0].clientY-sy;if(dy>0){pn.style.transition='none';pn.style.transform='translateY('+dy+'px)'}else{dy=0;pn.style.transform=''}};
+ pn.ontouchend=()=>{if(!drag)return;drag=false;pn.style.transition='transform .25s';if(dy>110)closeSheet();else pn.style.transform='';dy=0};
+ figs.forEach(f=>{const k=f.dataset.k;if(!k)return;const done=d=>{f.classList.remove('ld');const im=f.querySelector('img');if(d){im.onload=()=>im.classList.add('rd');im.src=d}else f.insertAdjacentHTML('afterbegin','<span>'+t('noPhoto')+'</span>')};
+  photo(c.id,k,c.ph[k]).then(d=>{if(f.isConnected)done(d)}).catch(()=>{if(f.isConnected)done(null)})})}
 function closeSheet(){if(history.state&&history.state.sheet)history.back();else hideSheet()}
-function hideSheet(){$('sheet').hidden=true;document.body.style.overflow='';openId=null}
+function hideSheet(){const sh=$('sheet');if(sh.hidden)return;sh.classList.add('out');document.body.style.overflow='';openId=null;setTimeout(()=>{if(sh.classList.contains('out')){sh.hidden=true;sh.classList.remove('out');$('panel').style.transform=''}},210)}
 window.addEventListener('popstate',()=>{if(!$('sheet').hidden)hideSheet()});
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
