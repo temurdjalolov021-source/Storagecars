@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e12">
+<meta name="theme-color" content="#f2f7f4">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cherry склад">
@@ -14,11 +14,11 @@
 <title>Cherry Andijon · Склад</title>
 <style>
 /* Сетка карточек машин, фильтры сверху, подробности выезжают снизу. Тёмная тема как в приложении, светлая по настройке телефона. */
-:root{--bg:#f7f5f2;--card:#fff;--fg:#1c2025;--mut:#6f7782;--line:#e7e3dd;--acc:#c8631a;--accfg:#fff;--warn:#a85f00;--warnbg:#fff1d6;--ok:#16794a;--shadow:0 1px 2px #0001;color-scheme:light}
-:root[data-theme="dark"]{--bg:#0b0e12;--card:#12161c;--fg:#eef1f5;--mut:#98a2b0;--line:#222932;--acc:#ff8a00;--accfg:#111;--warn:#ffd166;--warnbg:#ffd16622;--ok:#4fd18b;--shadow:none;color-scheme:dark}
+:root{--bg:#f2f7f4;--card:#fff;--fg:#14231d;--mut:#5f7369;--line:#d8e4dd;--acc:#c62f3a;--accfg:#fff;--gold:#b8862b;--pine:#1d6a4d;--warn:#a85f00;--warnbg:#fff1d6;--ok:#16794a;--shadow:0 1px 3px #0b3d2b14;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0a1a15;--card:#11271f;--fg:#eef6f1;--mut:#9ab3a8;--line:#1d392f;--acc:#ee4b55;--accfg:#fff;--gold:#f0c05a;--pine:#4fd18b;--warn:#ffd166;--warnbg:#ffd16622;--ok:#4fd18b;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-right,0px));min-height:100dvh}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-right,0px));min-height:100dvh}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -46,14 +46,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.02em}
 .top small{display:block;color:var(--mut);font-size:12px;font-weight:400;letter-spacing:0;margin-top:1px}
-.tb{display:flex;gap:6px;flex:none}.top h1{white-space:nowrap;min-width:0}.top>div:first-child{min-width:0}
-.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:40px;height:40px;padding:0 10px;font-weight:600;font-size:13px;display:grid;place-items:center}
+.tb{display:flex;gap:5px;flex:none}.top h1{white-space:nowrap;min-width:0}.top>div:first-child{min-width:0}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:38px;height:42px;padding:0 8px;font-weight:600;font-size:13px;display:grid;place-items:center}
 .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .search{position:relative}
 .search input{padding-left:14px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--fg);white-space:nowrap}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-size:14px;color:var(--fg);white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:700}
 .chip span{opacity:.7;margin-left:4px}
 .note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px}
@@ -149,6 +149,30 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 #panel.hold .bars i.on b,#panel.hold .st figure.on img{animation-play-state:paused}
 .spin svg{animation:spin .8s linear infinite}
 @media (prefers-reduced-motion:reduce){.an .car,#sheet,#panel,.st figure.on img,.bars i.on b,.sk,.st figure.ld{animation:none!important}.bars i.on b{width:100%}}
+
+/* новогодний режим */
+.gl{height:14px;margin:0 -16px;position:relative;overflow:hidden;pointer-events:none}
+.gl::before,.gl::after{content:"";position:absolute;inset:0;background-repeat:repeat-x;background-size:44px 14px}
+.gl::before{background-image:radial-gradient(circle at 7px 8px,#e23b46 3.4px,transparent 4px),radial-gradient(circle at 29px 8px,#f0c05a 3.4px,transparent 4px);animation:tw 1.8s ease-in-out infinite}
+.gl::after{background-image:radial-gradient(circle at 18px 8px,#3ec28a 3.4px,transparent 4px),radial-gradient(circle at 40px 8px,#5ab0ff 3.4px,transparent 4px);animation:tw 1.8s ease-in-out infinite .9s}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#sheet{z-index:20}
+.nyl{color:var(--gold);font-size:13px;letter-spacing:.06em;margin:-14px 0 0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav .ib{min-width:44px}
+.nav span{color:var(--mut);font-size:13px}
+.sh{display:flex;gap:8px}
+.sh .btn{flex:1;padding:13px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+#ptr{position:fixed;left:50%;top:-44px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:grid;place-items:center;z-index:9;pointer-events:none}
+#ptr svg{width:20px;height:20px;stroke:var(--acc);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--acc),#a3222d);box-shadow:0 2px 8px #c62f3a44}
+.l1 em{color:var(--pine);font-weight:600}
+.dot,.sw{box-shadow:inset 0 0 0 2px #fff6}
+.car{padding:14px}
+.sw{width:38px;height:38px}
+@media (prefers-reduced-motion:reduce){.gl::before,.gl::after{animation:none}#snow{display:none}}
 </style>
 </head>
 <body>
@@ -156,6 +180,7 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 <main id="login" hidden>
   <img src="icon-192.png" alt="Chery" width="72" height="72" style="border-radius:16px;box-shadow:0 1px 4px #0003">
   <div class="brand">CHERRY ANDIJON<b id="lt">Склад</b></div>
+  <p class="nyl" id="nyl"></p>
   <div class="seg" role="group"><button type="button" id="mIn" aria-pressed="true"></button><button type="button" id="mUp" aria-pressed="false"></button></div>
   <form id="lf" autocomplete="on">
     <label><span id="lLg"></span><input id="lg" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
@@ -170,10 +195,12 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 
 <div id="app" class="wrap" hidden>
   <header>
+    <div class="gl" aria-hidden="true"></div>
     <div class="top">
       <h1>Cherry Andijon<small id="upd"></small></h1>
       <div class="tb">
         <button class="ib" id="lang2" type="button"></button>
+        <button class="ib" id="sn" type="button" aria-label="Снег" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9 4.5l3 2.5 3-2.5M9 19.5l3-2.5 3 2.5"/></svg></button>
         <button class="ib" id="th" type="button" aria-label="Тема"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
         <button class="ib" id="rf" type="button" aria-label="Обновить"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button>
         <button class="ib" id="out" type="button" aria-label="Выйти"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
@@ -187,6 +214,8 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
   <div id="grid"></div>
 </div>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></div>
 <div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -204,12 +233,12 @@ const T={
   goIn:'Войти',goUp:'Создать и войти',wait:'Подождите…',search:'Поиск: модель, VIN, цвет',all:'Все',upd:'Обновлено',cars:'авто',offline:'Нет связи. Показаны сохранённые данные.',empty:'Здесь пока нет машин',
   color:'Цвет',vin:'VIN',km:'Пробег',zone:'Зона',arr:'Прибытие',body:'Кузов',noDmg:'Без повреждений',dn:'Описание повреждений',copy:'Копировать',copied:'Скопировано',close:'Закрыть',
   needCode:'Введите код склада',noAccess:'Нет доступа к складу. Проверьте код.',badLg:'Логин: 3–30 символов, латиница, цифры, точка, дефис, подчёркивание',shortPw:'Пароль слишком короткий (минимум 6 символов)',
-  noNet:'Нет связи с интернетом',exp:'Вход устарел, войдите заново',noPhoto:'Нет фото',lost:'Нет доступа. Войдите заново.',kmu:'км'},
+  noNet:'Нет связи с интернетом',exp:'Вход устарел, войдите заново',noPhoto:'Нет фото',ny:'С Новым 2027 годом!',share:'Поделиться',prev:'Назад',next:'Далее',lost:'Нет доступа. Войдите заново.',kmu:'км'},
  uz:{lt:'Ombor',in:'Kirish',up:'Akkaunt yaratish',lg:'Login',pw:'Parol',rc:'Ombor kodi',hIn:'Kod birinchi kirishda kerak. Uni rahbar beradi.',hUp:'Login va parol oʻylab toping (kamida 6 belgi). Ombor kodini rahbar beradi.',
   goIn:'Kirish',goUp:'Yaratish va kirish',wait:'Kuting…',search:'Qidiruv: model, VIN, rang',all:'Hammasi',upd:'Yangilandi',cars:'avto',offline:'Aloqa yoʻq. Saqlangan maʼlumot koʻrsatilmoqda.',empty:'Bu yerda hozircha avto yoʻq',
   color:'Rang',vin:'VIN',km:'Probeg',zone:'Zona',arr:'Kelgan sana',body:'Kuzov',noDmg:'Shikastsiz',dn:'Shikast tavsifi',copy:'Nusxa',copied:'Nusxalandi',close:'Yopish',
   needCode:'Ombor kodini kiriting',noAccess:'Omborga ruxsat yoʻq. Kodni tekshiring.',badLg:'Login: 3–30 belgi, lotin harflari, raqam, nuqta, chiziq',shortPw:'Parol juda qisqa (kamida 6 belgi)',
-  noNet:'Internetga ulanish yoʻq',exp:'Kirish eskirdi, qayta kiring',noPhoto:'Rasm yoʻq',lost:'Ruxsat yoʻq. Qayta kiring.',kmu:'km'}};
+  noNet:'Internetga ulanish yoʻq',exp:'Kirish eskirdi, qayta kiring',noPhoto:'Rasm yoʻq',ny:'Yangi 2027 yil bilan!',share:'Ulashish',prev:'Oldingi',next:'Keyingi',lost:'Ruxsat yoʻq. Qayta kiring.',kmu:'km'}};
 const t=k=>(T[lang]&&T[lang][k])||T.ru[k]||k;
 const ZN={show:{ru:'Шоурум',uz:'Shourum'},sklad:{ru:'Склад',uz:'Ombor'},test:{ru:'Тест-драйв',uz:'Test-drayv'}},ZO=['show','sklad','test'];
 const zn=z=>(ZN[z]||{})[lang]||z;
@@ -245,7 +274,7 @@ async function fget(path){await ensureTok();let r;
 /* ---------- вход ---------- */
 let mode='in',busy=0;
 function setMode(m){mode=m;$('mIn').setAttribute('aria-pressed',m==='in');$('mUp').setAttribute('aria-pressed',m==='up');$('pw').autocomplete=m==='in'?'current-password':'new-password';txt()}
-function txt(){document.documentElement.lang=lang;$('lt').textContent=t('lt');$('mIn').textContent=t('in');$('mUp').textContent=t('up');$('lLg').textContent=t('lg');$('lPw').textContent=t('pw');$('lRc').textContent=t('rc');
+function txt(){document.documentElement.lang=lang;$('lt').textContent=t('lt');$('nyl').textContent='✦ '+t('ny');$('mIn').textContent=t('in');$('mUp').textContent=t('up');$('lLg').textContent=t('lg');$('lPw').textContent=t('pw');$('lRc').textContent=t('rc');
  $('lHint').textContent=mode==='in'?t('hIn'):t('hUp');$('go').textContent=busy?t('wait'):mode==='in'?t('goIn'):t('goUp');$('q').placeholder=t('search');
  $('lang1').textContent=lang==='ru'?'Oʻzbekcha':'Русский';$('lang2').textContent=lang==='ru'?'UZ':'RU';$('rf').setAttribute('aria-label','↻');if(!$('app').hidden)render()}
 function toggleLang(){lang=lang==='ru'?'uz':'ru';LS.s('chv_lang',lang);txt();updTxt()}
@@ -317,19 +346,22 @@ function photo(id,k,h){const key=id+'_'+k,c=PC.get(key);if(c&&c.h===h)return c.p
 
 /* ---------- подробности ---------- */
 let openId=null;
-function openCar(id){const c=cars.find(x=>x.id===id);if(!c)return;openId=id;
+function openCar(id){const c=cars.find(x=>x.id===id);if(!c)return;openId=id;const was=!$('sheet').hidden,list=filtered(),pos=list.findIndex(x=>x.id===id);
  const keys=PH.filter(p=>c.ph[p[0]]),dm=bad(c),n=keys.length;
  const slides=n?keys.map(p=>`<figure class="ld" data-k="${p[0]}"><img alt="${esc(c.mk+' '+c.mo)}"><i class="cap">${esc(lang==='uz'?p[2]:p[1])}</i></figure>`).join(''):`<figure class="on"><span>${t('noPhoto')}</span></figure>`;
  const bars=n>1?`<div class="bars">${keys.map(()=>'<i><b></b></i>').join('')}</div>`:'';
  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  $('panel').innerHTML=`<div class="gal"><button class="x" type="button" id="sx" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${bars}<div class="st" id="sl">${slides}</div></div>
- <div class="det"><h2><small>${esc(c.mk)}</small>${esc(c.mo)}${c.trim?`<span class="tr" style="display:block;font-weight:400">${esc(c.trim)}</span>`:''}</h2>
+ <div class="det">${list.length>1&&pos>=0?`<div class="nav"><button class="ib" type="button" id="pv" aria-label="${t('prev')}">‹</button><span>${pos+1} / ${list.length}</span><button class="ib" type="button" id="nx" aria-label="${t('next')}">›</button></div>`:''}<h2><small>${esc(c.mk)}</small>${esc(c.mo)}${c.trim?`<span class="tr" style="display:block;font-weight:400">${esc(c.trim)}</span>`:''}</h2>
  <dl>${row(t('color'),`<i class="dot" style="background:${esc(c.col)}"></i>${esc(c.colN||'—')}`)}${row(t('vin'),c.vin?`${esc(c.vin)}<button class="cp" type="button" id="cp">${t('copy')}</button>`:'—')}${row(t('km'),c.km.toLocaleString('ru-RU')+' '+t('kmu'))}${row(t('zone'),esc(zn(c.zone)))}${row(t('arr'),esc(c.dt)||'')}
  ${row(t('body'),`<span class="tags">${dm?c.dmg.filter(d=>d&&d!=='Без повреждений').map(d=>`<span class="tag">${esc(d)}</span>`).join(''):`<span class="tag ok">${t('noDmg')}</span>`}</span>`)}</dl>
- ${c.dn?`<div class="dn"><b>${t('dn')}</b>${esc(c.dn)}</div>`:''}</div>`;
+ ${c.dn?`<div class="dn"><b>${t('dn')}</b>${esc(c.dn)}</div>`:''}<div class="sh"><button class="btn" type="button" id="shr">${t('share')}</button></div></div>`;
  const sh=$('sheet'),pn=$('panel');sh.classList.remove('out');pn.style.transform='';pn.style.transition='';pn.classList.remove('hold');pn.scrollTop=0;
- sh.hidden=false;document.body.style.overflow='hidden';history.pushState({sheet:1},'');
+ sh.hidden=false;document.body.style.overflow='hidden';if(!was)history.pushState({sheet:1},'');
  $('sx').onclick=()=>closeSheet();
+ const go2=d=>{const j=pos+d;if(list[j]){buzz();openCar(list[j].id)}};if($('pv')){$('pv').onclick=()=>go2(-1);$('nx').onclick=()=>go2(1)}
+ $('shr').onclick=()=>shareCar(c,keys);
+ {const dv=pn.querySelector('.det');let X=0,Y=0;dv.ontouchstart=e=>{X=e.touches[0].clientX;Y=e.touches[0].clientY};dv.ontouchend=e=>{const dx=e.changedTouches[0].clientX-X,dy=e.changedTouches[0].clientY-Y;if(Math.abs(dx)>70&&Math.abs(dy)<45)go2(dx<0?1:-1)}}
  const cp=$('cp');if(cp)cp.onclick=()=>copy(c.vin,cp);
  /* истории: нажатие справа вперёд, слева назад, удержание ставит на паузу, свайп листает */
  const st=$('sl'),figs=[...st.querySelectorAll('figure')],bs=[...pn.querySelectorAll('.bars i')];let cur=0,t0=0,x0=0;
@@ -349,6 +381,12 @@ function openCar(id){const c=cars.find(x=>x.id===id);if(!c)return;openId=id;
  pn.ontouchend=()=>{if(!drag)return;drag=false;pn.style.transition='transform .25s';if(dy>110)closeSheet();else pn.style.transform='';dy=0};
  figs.forEach(f=>{const k=f.dataset.k;if(!k)return;const done=d=>{f.classList.remove('ld');const im=f.querySelector('img');if(d){im.onload=()=>im.classList.add('rd');im.src=d}else f.insertAdjacentHTML('afterbegin','<span>'+t('noPhoto')+'</span>')};
   photo(c.id,k,c.ph[k]).then(d=>{if(f.isConnected)done(d)}).catch(()=>{if(f.isConnected)done(null)})})}
+
+async function shareCar(c,keys){const txt=[c.mk+' '+c.mo+(c.trim?' '+c.trim:''),(c.colN?t('color')+': '+c.colN:''),zn(c.zone)].filter(Boolean).join('\n');
+ try{let files=[];const k=keys[0]&&keys[0][0];if(k){try{const d=await photo(c.id,k,c.ph[k]);if(d){const b=await (await fetch(d)).blob();files=[new File([b],'car.jpg',{type:b.type||'image/jpeg'})]}}catch(e){}}
+  if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files,text:txt});
+  else if(navigator.share)await navigator.share({text:txt});
+  else{await navigator.clipboard.writeText(txt);const b=$('shr');const o=b.textContent;b.textContent=t('copied');setTimeout(()=>{b.textContent=o},1400)}}catch(e){}}
 function closeSheet(){if(history.state&&history.state.sheet)history.back();else hideSheet()}
 function hideSheet(){const sh=$('sheet');if(sh.hidden)return;sh.classList.add('out');document.body.style.overflow='';openId=null;setTimeout(()=>{if(sh.classList.contains('out')){sh.hidden=true;sh.classList.remove('out');$('panel').style.transform=''}},210)}
 window.addEventListener('popstate',()=>{if(!$('sheet').hidden)hideSheet()});
@@ -359,9 +397,28 @@ function copy(v,b){const ok=()=>{const o=b.textContent;b.textContent=t('copied')
  function fb(){const i=document.createElement('input');i.value=v;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()}}
 
 /* ---------- тема ---------- */
-function setTh(v){if(v)document.documentElement.setAttribute('data-theme',v);document.querySelector('meta[name=theme-color]').content=v==='dark'?'#0b0e12':'#f7f5f2'}
+function setTh(v){if(v)document.documentElement.setAttribute('data-theme',v);document.querySelector('meta[name=theme-color]').content=v==='dark'?'#0a1a15':'#f2f7f4'}
 setTh(LS.g('chv_th')==='dark'?'dark':'light');
 $('th').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';LS.s('chv_th',n);setTh(n)};
+
+
+/* ---------- снег ---------- */
+const SN=$('snow'),sx=SN.getContext('2d');let flakes=[],snowOn=LS.g('chv_snow')!=='0',raf=0,W=0,H=0;
+function sizeSnow(){W=SN.width=innerWidth;H=SN.height=innerHeight;const n=Math.min(46,Math.round(W*H/22000));flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.3+Math.random()*.9,p:Math.random()*6.3}))}
+function tick(){sx.clearRect(0,0,W,H);sx.fillStyle=document.documentElement.getAttribute('data-theme')==='dark'?'rgba(255,255,255,.85)':'rgba(120,150,170,.55)';
+ for(const f of flakes){f.y+=f.v;f.p+=.012;f.x+=Math.sin(f.p)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.3);sx.fill()}
+ raf=requestAnimationFrame(tick)}
+function snowSet(on){snowOn=on;LS.s('chv_snow',on?'1':'0');$('sn').setAttribute('aria-pressed',on);cancelAnimationFrame(raf);sx.clearRect(0,0,W,H);SN.style.display=on?'':'none';if(on&&!document.hidden)tick()}
+sizeSnow();addEventListener('resize',sizeSnow);$('sn').onclick=()=>snowSet(!snowOn);
+document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(snowOn&&!document.hidden)tick()});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)snowOn=false;
+snowSet(snowOn);
+
+/* ---------- потянуть вниз, чтобы обновить ---------- */
+{let y0=0,dy=0,on=false;const P=$('ptr');
+ addEventListener('touchstart',e=>{on=scrollY<=0&&$('sheet').hidden&&!$('app').hidden;y0=e.touches[0].clientY;dy=0},{passive:true});
+ addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy>0){const d=Math.min(dy,110);P.style.transition='none';P.style.transform='translateY('+(d*.9)+'px) rotate('+(d*3)+'deg)'}},{passive:true});
+ addEventListener('touchend',()=>{if(!on)return;on=false;P.style.transition='transform .25s';P.style.transform='';if(dy>80){buzz();load()}dy=0})}
 
 /* ---------- запуск ---------- */
 setMode('in');
