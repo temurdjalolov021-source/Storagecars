@@ -173,6 +173,13 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
 .car{padding:14px}
 .sw{width:38px;height:38px}
 @media (prefers-reduced-motion:reduce){.gl::before,.gl::after{animation:none}#snow{display:none}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{border:0;background:none;padding:10px 4px;border-radius:9px;color:var(--mut);font-weight:650;font-size:14px;transition:background .2s,color .2s}
+.tabs button[aria-pressed="true"]{background:linear-gradient(135deg,var(--acc),#a3222d);color:var(--accfg)}
+.tabs span{opacity:.75;margin-left:4px;font-weight:500}
+.fl{display:grid;gap:10px;padding-top:4px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.sum b{font-size:24px;line-height:1.2}.sum small{color:var(--mut);font-size:13px}.sum em{font-style:normal;color:var(--gold);font-weight:650;font-size:13px}
 </style>
 </head>
 <body>
@@ -207,10 +214,9 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:550;display:flex
       </div>
     </div>
     <div class="search"><input id="q" type="search" autocomplete="off" enterkeyhint="search"></div>
-    <div class="chips" id="cb"></div>
-    <div class="chips" id="cz"></div>
-    <div class="note" id="off" hidden></div>
+    <div class="tabs" id="tabs"></div>
   </header>
+  <div class="fl"><div class="note" id="off" hidden></div><div class="chips" id="cb"></div><div class="chips" id="cz"></div><div class="sum" id="sum" hidden></div></div>
   <div id="grid"></div>
 </div>
 
@@ -233,12 +239,12 @@ const T={
   goIn:'Войти',goUp:'Создать и войти',wait:'Подождите…',search:'Поиск: модель, VIN, цвет',all:'Все',upd:'Обновлено',cars:'авто',offline:'Нет связи. Показаны сохранённые данные.',empty:'Здесь пока нет машин',
   color:'Цвет',vin:'VIN',km:'Пробег',zone:'Зона',arr:'Прибытие',body:'Кузов',noDmg:'Без повреждений',dn:'Описание повреждений',copy:'Копировать',copied:'Скопировано',close:'Закрыть',
   needCode:'Введите код склада',noAccess:'Нет доступа к складу. Проверьте код.',badLg:'Логин: 3–30 символов, латиница, цифры, точка, дефис, подчёркивание',shortPw:'Пароль слишком короткий (минимум 6 символов)',
-  noNet:'Нет связи с интернетом',exp:'Вход устарел, войдите заново',noPhoto:'Нет фото',ny:'С Новым 2027 годом!',share:'Поделиться',prev:'Назад',next:'Далее',lost:'Нет доступа. Войдите заново.',kmu:'км'},
+  noNet:'Нет связи с интернетом',exp:'Вход устарел, войдите заново',noPhoto:'Нет фото',tab_stock:'Склад',tab_sold:'Продано',tab_way:'В пути',allTime:'Всё время',soldD:'Продан',wayW:'В пути',noSold:'За этот период продаж нет',noWay:'Нет машин в пути',soldN:'Продано',ny:'С Новым 2027 годом!',share:'Поделиться',prev:'Назад',next:'Далее',lost:'Нет доступа. Войдите заново.',kmu:'км'},
  uz:{lt:'Ombor',in:'Kirish',up:'Akkaunt yaratish',lg:'Login',pw:'Parol',rc:'Ombor kodi',hIn:'Kod birinchi kirishda kerak. Uni rahbar beradi.',hUp:'Login va parol oʻylab toping (kamida 6 belgi). Ombor kodini rahbar beradi.',
   goIn:'Kirish',goUp:'Yaratish va kirish',wait:'Kuting…',search:'Qidiruv: model, VIN, rang',all:'Hammasi',upd:'Yangilandi',cars:'avto',offline:'Aloqa yoʻq. Saqlangan maʼlumot koʻrsatilmoqda.',empty:'Bu yerda hozircha avto yoʻq',
   color:'Rang',vin:'VIN',km:'Probeg',zone:'Zona',arr:'Kelgan sana',body:'Kuzov',noDmg:'Shikastsiz',dn:'Shikast tavsifi',copy:'Nusxa',copied:'Nusxalandi',close:'Yopish',
   needCode:'Ombor kodini kiriting',noAccess:'Omborga ruxsat yoʻq. Kodni tekshiring.',badLg:'Login: 3–30 belgi, lotin harflari, raqam, nuqta, chiziq',shortPw:'Parol juda qisqa (kamida 6 belgi)',
-  noNet:'Internetga ulanish yoʻq',exp:'Kirish eskirdi, qayta kiring',noPhoto:'Rasm yoʻq',ny:'Yangi 2027 yil bilan!',share:'Ulashish',prev:'Oldingi',next:'Keyingi',lost:'Ruxsat yoʻq. Qayta kiring.',kmu:'km'}};
+  noNet:'Internetga ulanish yoʻq',exp:'Kirish eskirdi, qayta kiring',noPhoto:'Rasm yoʻq',tab_stock:'Ombor',tab_sold:'Sotilgan',tab_way:'Yoʻlda',allTime:'Butun davr',soldD:'Sotilgan sana',wayW:'Yoʻlda',noSold:'Bu davrda sotuv yoʻq',noWay:'Yoʻlda avto yoʻq',soldN:'Sotilgan',ny:'Yangi 2027 yil bilan!',share:'Ulashish',prev:'Oldingi',next:'Keyingi',lost:'Ruxsat yoʻq. Qayta kiring.',kmu:'km'}};
 const t=k=>(T[lang]&&T[lang][k])||T.ru[k]||k;
 const ZN={show:{ru:'Шоурум',uz:'Shourum'},sklad:{ru:'Склад',uz:'Ombor'},test:{ru:'Тест-драйв',uz:'Test-drayv'}},ZO=['show','sklad','test'];
 const zn=z=>(ZN[z]||{})[lang]||z;
@@ -302,9 +308,9 @@ $('out').onclick=()=>logout('');
 /* ---------- данные ---------- */
 let cars=[],updAt=0,offline=false,F={brand:'all',zone:'all',q:''},timer=0;
 const str=v=>v==null?'':String(v);
-function clean(id,c){if(!c||typeof c!=='object'||c.del||c.sold||c.way||!ZN[c.zone])return null;
+function clean(id,c){if(!c||typeof c!=='object'||c.del)return null;const sold=!!c.sold,way=!sold&&c.way?str(c.way):'';if(!sold&&!way&&!ZN[c.zone])return null;
  const d=Array.isArray(c.dmg)?c.dmg:(c.dmg&&typeof c.dmg==='object'?Object.values(c.dmg):[]);
- return{id,mk:str(c.mk),mo:str(c.mo),trim:str(c.trim),col:/^#[0-9a-f]{3,8}$/i.test(c.col)?c.col:'#888888',colN:str(c.colN),vin:str(c.vin),km:+c.km||0,zone:c.zone,dt:str(c.dt),dmg:d.map(str),dn:str(c.dn),ph:c.ph&&typeof c.ph==='object'?c.ph:{}}}
+ return{id,mk:str(c.mk),mo:str(c.mo),trim:str(c.trim),col:/^#[0-9a-f]{3,8}$/i.test(c.col)?c.col:'#888888',colN:str(c.colN),vin:str(c.vin),km:+c.km||0,zone:ZN[c.zone]?c.zone:'',sold,way,soldAt:/^\d{4}-\d{2}-\d{2}/.test(str(c.soldAt))?str(c.soldAt).slice(0,10):'',dt:str(c.dt),dmg:d.map(str),dn:str(c.dn),ph:c.ph&&typeof c.ph==='object'?c.ph:{}}}
 function setCars(o){cars=Object.keys(o||{}).map(id=>clean(id,o[id])).filter(Boolean).sort((a,b)=>ZO.indexOf(a.zone)-ZO.indexOf(b.zone)||a.mk.localeCompare(b.mk)||a.mo.localeCompare(b.mo))}
 async function load(){
  $('rf').classList.add('spin');
@@ -317,23 +323,39 @@ function start(){$('login').hidden=true;$('app').hidden=false;ANIM=true;LOADING=
 function stop(){clearInterval(timer)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.rt&&!$('app').hidden)load()});
 $('rf').onclick=()=>load();
-function updTxt(){const hm=updAt?new Date(updAt).toLocaleTimeString(lang==='uz'?'uz-UZ':'ru-RU',{hour:'2-digit',minute:'2-digit'}):'';$('upd').textContent=updAt?t('upd')+' '+hm+' · '+cars.length+' '+t('cars'):'';$('off').hidden=!offline;$('off').textContent=t('offline')}
+function updTxt(){const hm=updAt?new Date(updAt).toLocaleTimeString(lang==='uz'?'uz-UZ':'ru-RU',{hour:'2-digit',minute:'2-digit'}):'';$('upd').textContent=updAt?t('upd')+' '+hm+' · '+cars.filter(c=>inTab(c,'stock')).length+' '+t('cars'):'';$('off').hidden=!offline;$('off').textContent=t('offline')}
 
 /* ---------- список ---------- */
-function filtered(skip){const q=F.q.trim().toLowerCase();return cars.filter(c=>(skip==='b'||F.brand==='all'||c.mk===F.brand)&&(skip==='z'||F.zone==='all'||c.zone===F.zone)&&(!q||(c.mk+' '+c.mo+' '+c.trim+' '+c.colN+' '+c.vin).toLowerCase().includes(q)))}
+let TAB='stock';F.month='cur';
+const inTab=(c,k)=>k==='sold'?c.sold:k==='way'?!!c.way&&!c.sold:!c.sold&&!c.way;
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const effM=()=>F.month==='cur'?ymNow():F.month;
+const MN={ru:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],uz:['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentyabr','Oktyabr','Noyabr','Dekabr']};
+const mLab=(m,full)=>{const [y,mo]=m.split('-');return MN[lang][+mo-1]+(full||y!==String(new Date().getFullYear())?' '+y:'')};
+const fdt=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?d.slice(0,10).split('-').reverse().join('.'):'—';
+function base(skip){const q=F.q.trim().toLowerCase();return cars.filter(c=>inTab(c,TAB)&&(skip==='b'||F.brand==='all'||c.mk===F.brand)&&(TAB!=='stock'||skip==='z'||F.zone==='all'||c.zone===F.zone)&&(!q||(c.mk+' '+c.mo+' '+c.trim+' '+c.colN+' '+c.vin).toLowerCase().includes(q)))}
+function filtered(skip){let L=base(skip);if(TAB==='sold'){if(skip!=='m'&&F.month!=='all'){const m=effM();L=L.filter(c=>c.soldAt.startsWith(m))}L=L.slice().sort((a,b)=>b.soldAt.localeCompare(a.soldAt)||a.mo.localeCompare(b.mo))}
+ else if(TAB==='stock')L=L.slice().sort((a,b)=>ZO.indexOf(a.zone)-ZO.indexOf(b.zone)||a.mk.localeCompare(b.mk)||a.mo.localeCompare(b.mo));return L}
 const bad=c=>c.dmg.some(d=>d&&d!=='Без повреждений');
-function chips(){const brands=[...new Set(cars.map(c=>c.mk))].sort();if(F.brand!=='all'&&!brands.includes(F.brand))F.brand='all';
- const nb=filtered('b'),nz=filtered('z');
+const emTxt=c=>c.sold?fdt(c.soldAt):c.way?t('wayW'):zn(c.zone);
+function chips(){const tc=cars.filter(c=>inTab(c,TAB)),brands=[...new Set(tc.map(c=>c.mk))].sort();if(F.brand!=='all'&&!brands.includes(F.brand))F.brand='all';
+ $('tabs').innerHTML=['stock','sold','way'].map(k=>`<button type="button" data-t="${k}" aria-pressed="${TAB===k}">${t('tab_'+k)}<span>${cars.filter(c=>inTab(c,k)).length}</span></button>`).join('');
+ const nb=filtered('b');
  $('cb').innerHTML=brands.length>1?`<button class="chip" data-b="all" aria-pressed="${F.brand==='all'}">${t('all')}<span>${nb.length}</span></button>`+brands.map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${F.brand===b}">${esc(b)}<span>${nb.filter(c=>c.mk===b).length}</span></button>`).join(''):'';
- $('cz').innerHTML=`<button class="chip" data-z="all" aria-pressed="${F.zone==='all'}">${t('all')}<span>${nz.length}</span></button>`+ZO.map(z=>`<button class="chip" data-z="${z}" aria-pressed="${F.zone===z}">${esc(zn(z))}<span>${nz.filter(c=>c.zone===z).length}</span></button>`).join('')}
+ if(TAB==='stock'){const nz=filtered('z');$('cz').innerHTML=`<button class="chip" data-z="all" aria-pressed="${F.zone==='all'}">${t('all')}<span>${nz.length}</span></button>`+ZO.map(z=>`<button class="chip" data-z="${z}" aria-pressed="${F.zone===z}">${esc(zn(z))}<span>${nz.filter(c=>c.zone===z).length}</span></button>`).join('')}
+ else if(TAB==='sold'){const nm=filtered('m'),cur=ymNow(),ms=[...new Set([cur,...cars.filter(c=>c.sold&&c.soldAt).map(c=>c.soldAt.slice(0,7))])].sort().reverse();
+  $('cz').innerHTML=ms.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${F.month!=='all'&&effM()===m}">${esc(mLab(m))}<span>${nm.filter(c=>c.soldAt.startsWith(m)).length}</span></button>`).join('')+`<button class="chip" data-m="all" aria-pressed="${F.month==='all'}">${t('allTime')}<span>${nm.length}</span></button>`}
+ else $('cz').innerHTML='';
+ const sm=$('sum');if(TAB==='sold'){const L=filtered(),by={};L.forEach(c=>{by[c.mk]=(by[c.mk]||0)+1});sm.hidden=false;sm.innerHTML=`<small>${t('soldN')} · ${F.month==='all'?t('allTime'):esc(mLab(effM(),true))}</small><b>${L.length}</b><span>${Object.keys(by).sort().map(k=>`<em>${esc(k)} ${by[k]}</em>`).join(' · ')}</span>`}else sm.hidden=true}
 let ANIM=true,LOADING=true,lastHtml='';
 function render(){chips();const L=filtered();let h;
  if(LOADING&&!cars.length)h=Array(6).fill('<div class="sk"></div>').join('');
- else h=L.length?L.map((c,i)=>`<button class="car" type="button" style="--i:${Math.min(i,12)}" data-id="${esc(c.id)}"><i class="sw" style="background:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(c.mo)}${c.trim?' '+esc(c.trim):''}</b><em>${esc(zn(c.zone))}</em></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3">${esc(c.mk)} · ${esc(c.colN||'—')}${bad(c)?' · <i>⚠</i>':''}</div></div><span class="ch">›</span></button>`).join(''):`<div class="empty">${t('empty')}</div>`;
+ else h=L.length?L.map((c,i)=>`<button class="car" type="button" style="--i:${Math.min(i,12)}" data-id="${esc(c.id)}"><i class="sw" style="background:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(c.mo)}${c.trim?' '+esc(c.trim):''}</b><em>${esc(emTxt(c))}</em></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3">${esc(c.mk)} · ${esc(c.colN||'—')}${bad(c)?' · <i>⚠</i>':''}</div></div><span class="ch">›</span></button>`).join(''):`<div class="empty">${TAB==='sold'?t('noSold'):TAB==='way'?t('noWay'):t('empty')}</div>`;
  const an=ANIM;ANIM=false;if(h===lastHtml&&!an)return;lastHtml=h;$('grid').classList.toggle('an',an);$('grid').innerHTML=h}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}};
 $('cb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F.brand=b.dataset.b;ANIM=true;buzz();render()}};
-$('cz').onclick=e=>{const b=e.target.closest('[data-z]');if(b){F.zone=b.dataset.z;ANIM=true;buzz();render()}};
+$('cz').onclick=e=>{const b=e.target.closest('[data-z],[data-m]');if(!b)return;if(b.dataset.z)F.zone=b.dataset.z;else F.month=b.dataset.m===ymNow()?'cur':b.dataset.m;ANIM=true;buzz();render()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===TAB)return;TAB=b.dataset.t;F.brand='all';ANIM=true;buzz();render();scrollTo({top:0})};
 $('q').addEventListener('input',e=>{F.q=e.target.value;render()});
 $('grid').onclick=e=>{const b=e.target.closest('.car');if(b){buzz();openCar(b.dataset.id)}};
 
@@ -353,7 +375,7 @@ function openCar(id){const c=cars.find(x=>x.id===id);if(!c)return;openId=id;cons
  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  $('panel').innerHTML=`<div class="gal"><button class="x" type="button" id="sx" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${bars}<div class="st" id="sl">${slides}</div></div>
  <div class="det">${list.length>1&&pos>=0?`<div class="nav"><button class="ib" type="button" id="pv" aria-label="${t('prev')}">‹</button><span>${pos+1} / ${list.length}</span><button class="ib" type="button" id="nx" aria-label="${t('next')}">›</button></div>`:''}<h2><small>${esc(c.mk)}</small>${esc(c.mo)}${c.trim?`<span class="tr" style="display:block;font-weight:400">${esc(c.trim)}</span>`:''}</h2>
- <dl>${row(t('color'),`<i class="dot" style="background:${esc(c.col)}"></i>${esc(c.colN||'—')}`)}${row(t('vin'),c.vin?`${esc(c.vin)}<button class="cp" type="button" id="cp">${t('copy')}</button>`:'—')}${row(t('km'),c.km.toLocaleString('ru-RU')+' '+t('kmu'))}${row(t('zone'),esc(zn(c.zone)))}${row(t('arr'),esc(c.dt)||'')}
+ <dl>${row(t('color'),`<i class="dot" style="background:${esc(c.col)}"></i>${esc(c.colN||'—')}`)}${row(t('vin'),c.vin?`${esc(c.vin)}<button class="cp" type="button" id="cp">${t('copy')}</button>`:'—')}${row(t('km'),c.km.toLocaleString('ru-RU')+' '+t('kmu'))}${c.sold?row(t('soldD'),esc(fdt(c.soldAt))):row(t('zone'),c.way?esc(t('wayW')):esc(zn(c.zone)))}${row(t('arr'),esc(c.dt)||'')}
  ${row(t('body'),`<span class="tags">${dm?c.dmg.filter(d=>d&&d!=='Без повреждений').map(d=>`<span class="tag">${esc(d)}</span>`).join(''):`<span class="tag ok">${t('noDmg')}</span>`}</span>`)}</dl>
  ${c.dn?`<div class="dn"><b>${t('dn')}</b>${esc(c.dn)}</div>`:''}<div class="sh"><button class="btn" type="button" id="shr">${t('share')}</button></div></div>`;
  const sh=$('sheet'),pn=$('panel');sh.classList.remove('out');pn.style.transform='';pn.style.transition='';pn.classList.remove('hold');pn.scrollTop=0;
