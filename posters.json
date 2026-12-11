@@ -1,0 +1,67 @@
+{
+ "Arizo 6 Pro Life": {
+  "file": "arizo-6-pro-life.png",
+  "mask": "arizo-6-pro-life-mask.png",
+  "base": "#ffffff"
+ },
+ "Arrizo 6 Pro Life": {
+  "file": "arizo-6-pro-life.png",
+  "mask": "arizo-6-pro-life-mask.png",
+  "base": "#ffffff"
+ },
+ "Arizo 6 Pro": {
+  "file": "arizo-6-pro-life.png",
+  "mask": "arizo-6-pro-life-mask.png",
+  "base": "#ffffff"
+ },
+ "Arrizo 6 Pro": {
+  "file": "arizo-6-pro-life.png",
+  "mask": "arizo-6-pro-life-mask.png",
+  "base": "#ffffff"
+ },
+ "Arizo 6 Premium": {
+  "file": "arizo-6-premium.png",
+  "mask": "arizo-6-premium-mask.png",
+  "base": "#111111"
+ },
+ "Arrizo 6 Premium": {
+  "file": "arizo-6-premium.png",
+  "mask": "arizo-6-premium-mask.png",
+  "base": "#111111"
+ },
+ "Tiggo 8 Hybrid": {
+  "file": "tiggo-8-hybrid.png",
+  "mask": "tiggo-8-hybrid-mask.png",
+  "base": "#4f7aa8"
+ },
+ "Tiggo 4": {
+  "file": "tiggo-4.png",
+  "mask": "tiggo-4-mask.png",
+  "base": "#ffffff"
+ },
+ "Tiggo 7 Premium": {
+  "file": "tiggo-7-premium.png",
+  "mask": "tiggo-7-premium-mask.png",
+  "base": "#ffffff"
+ },
+ "Arrizo 8 Hybrid": {
+  "file": "arrizo-8-hybrid.png",
+  "mask": "arrizo-8-hybrid-mask.png",
+  "base": "#a8adb3"
+ },
+ "Arizo 8 Hybrid": {
+  "file": "arrizo-8-hybrid.png",
+  "mask": "arrizo-8-hybrid-mask.png",
+  "base": "#a8adb3"
+ },
+ "Tiggo 9": {
+  "file": "tiggo-9.png",
+  "mask": "tiggo-9-mask.png",
+  "base": "#ffffff"
+ },
+ "Tiggo 7 Life": {
+  "file": "tiggo-7-life.png",
+  "mask": "tiggo-7-life-mask.png",
+  "base": "#ffffff"
+ }
+}

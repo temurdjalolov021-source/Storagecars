@@ -228,6 +228,11 @@ dl{border-radius:18px;box-shadow:var(--shadow)}
 .lgo{border-radius:22px;box-shadow:0 8px 24px #0003,0 0 0 4px var(--card)}
 #lf{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 10px 30px #0b3d2b1c}
 #login{background:radial-gradient(90% 40% at 50% 0,color-mix(in srgb,var(--acc) 12%,transparent),transparent)}
+
+/* ---------- постеры машин вместо шариков ---------- */
+.sw.p{width:92px;height:60px;border-radius:12px;border:0;box-shadow:none;background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 4px 5px #0003)}
+.sw.p:not(.ok){opacity:0}
+.sw.p.ok{opacity:1;transition:opacity .3s}
 </style>
 </head>
 <body>
@@ -399,11 +404,71 @@ function chips(){const tc=cars.filter(c=>inTab(c,TAB)),brands=[...new Set(tc.map
   $('cz').innerHTML=ms.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${F.month!=='all'&&effM()===m}">${esc(mLab(m))}<span>${nm.filter(c=>c.soldAt.startsWith(m)).length}</span></button>`).join('')+`<button class="chip" data-m="all" aria-pressed="${F.month==='all'}">${t('allTime')}<span>${nm.length}</span></button>`}
  else $('cz').innerHTML='';
  const sm=$('sum');if(TAB==='sold'){const L=filtered(),by={};L.forEach(c=>{by[c.mk]=(by[c.mk]||0)+1});sm.hidden=false;sm.innerHTML=`<small>${t('soldN')} · ${F.month==='all'?t('allTime'):esc(mLab(effM(),true))}</small><b>${L.length}</b><span>${Object.keys(by).sort().map(k=>`<em>${esc(k)} ${by[k]}</em>`).join(' · ')}</span>`}else sm.hidden=true}
+/* ---------- постеры машин (вместо цветных шариков) ----------
+   Папка posters/ рядом с index.html:
+     posters/posters.json  — список постеров
+     posters/<файл>.png    — фото машины (PNG с прозрачным фоном)
+     posters/<файл>-mask.png — (желательно) маска кузова: белое = покраска, чёрное = стёкла/колёса/хром
+   Если постера для модели нет — остаётся обычный шарик. */
+var POSTERS=null,PCACHE=new Map(),PIMG=new Map();
+const nk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9а-я]+/g,'');
+function posterKey(c){return nk(c.mk+' '+c.mo)}
+function findPoster(k){if(!POSTERS)return null;if(POSTERS[k])return POSTERS[k];
+ const alt=Object.keys(POSTERS).find(x=>k.endsWith(x)||x.endsWith(k));return alt?POSTERS[alt]:null}
+function loadImg(src){if(PIMG.has(src))return PIMG.get(src);
+ const p=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});PIMG.set(src,p);return p}
+const hex2=h=>{h=h.replace('#','');if(h.length<6)h=h.split('').map(x=>x+x).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const lum=(r,g,b)=>(0.2126*r+0.7152*g+0.0722*b)/255;
+function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+ if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]}
+/* data: RGBA пиксели постера; mask: Uint8 (255=кузов) или null; base/target: [r,g,b] */
+function recolor(data,mask,base,target){
+ const n=data.length/4,body=new Uint8Array(n);let cnt=0;
+ const bh=hsl(...base),bl=lum(...base);
+ for(let i=0;i<n;i++){const o=i*4;if(data[o+3]<20)continue;let ok;
+  if(mask)ok=mask[i]>127;
+  else{const[h,s,l]=hsl(data[o],data[o+1],data[o+2]);
+   if(bh[1]>0.2){const dh=Math.min(Math.abs(h-bh[0]),360-Math.abs(h-bh[0]));ok=s>0.18&&dh<24}
+   else ok=s<0.22&&Math.abs(l-bl)<0.2}
+  if(ok){body[i]=1;cnt++}}
+ if(cnt<n*0.01)return false;
+ const ls=[];for(let i=0;i<n;i+=3)if(body[i]){const o=i*4;ls.push(lum(data[o],data[o+1],data[o+2]))}
+ ls.sort((a,b)=>a-b);const lo=ls[Math.floor(ls.length*0.04)],hi=ls[Math.floor(ls.length*0.97)],rng=Math.max(hi-lo,0.05);
+ const tl=lum(...target),floor=0.3+0.3*tl;
+ for(let i=0;i<n;i++){if(!body[i])continue;const o=i*4;
+  const t=Math.min(1,Math.max(0,(lum(data[o],data[o+1],data[o+2])-lo)/rng));
+  const k=floor+(1-floor)*Math.min(1,t/0.7);            /* затенение */
+  const hl=Math.max(0,(t-0.7)/0.3)*0.55;                /* блики к белому */
+  for(let c=0;c<3;c++)data[o+c]=Math.min(255,target[c]*k+(255-target[c]*k)*hl)}
+ return true}
+async function makePoster(c,P){
+ const key=c._k+'|'+c.col;if(PCACHE.has(key))return PCACHE.get(key);
+ const img=await loadImg('posters/'+P.file);
+ const W=Math.min(520,img.naturalWidth),H=Math.round(img.naturalHeight*W/img.naturalWidth);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});
+ cx.drawImage(img,0,0,W,H);
+ const base=hex2(P.base||'#808080'),target=hex2(c.col);
+ const same=Math.hypot(base[0]-target[0],base[1]-target[1],base[2]-target[2])<45;
+ if(!same){
+  const id=cx.getImageData(0,0,W,H);let mask=null;
+  if(P.mask){try{const m=await loadImg('posters/'+P.mask),mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx=mc.getContext('2d',{willReadFrequently:true});mx.drawImage(m,0,0,W,H);
+   const md=mx.getImageData(0,0,W,H).data;mask=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mask[i]=md[i*4+3]<20?0:md[i*4]}catch(e){}}
+  if(recolor(id.data,mask,base,target))cx.putImageData(id,0,0)}
+ const url=cv.toDataURL('image/webp',0.9);PCACHE.set(key,url);return url}
+async function loadPosters(){if(POSTERS)return;
+ try{const r=await fetch('posters/posters.json',{cache:'no-cache'});const j=r.ok?await r.json():{};POSTERS={};Object.keys(j).forEach(k=>POSTERS[nk(k)]=j[k])}catch(e){POSTERS={}}}
+async function hydrate(){
+ await loadPosters();if(!Object.keys(POSTERS).length)return;
+ document.querySelectorAll('#grid .sw[data-k]').forEach(async el=>{
+  const P=findPoster(el.dataset.k);if(!P)return;
+  const c={mk:'',mo:'',col:el.dataset.col};
+  try{const url=await makePoster({...c,_k:el.dataset.k},P).catch(()=>null);if(!url)return;
+   el.style.backgroundImage='url('+url+')';el.classList.add('p','ok');el.style.removeProperty('--c')}catch(e){}})}
 let ANIM=true,LOADING=true,lastHtml='';
 function render(){chips();const L=filtered();let h;
  if(LOADING&&!cars.length)h=Array(6).fill('<div class="sk"></div>').join('');
- else h=L.length?L.map((c,i)=>`<button class="car b-${bk(c.mk)}" type="button" style="--i:${Math.min(i,12)}" data-id="${esc(c.id)}"><i class="sw" style="--c:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(ttl(c))}</b></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3"><span class="bp">${esc(c.mk)}</span><span>${esc(c.colN||'—')}</span>${bad(c)?'<i class="wn">⚠</i>':''}</div></div><span class="pill ${stc(c)}">${esc(emTxt(c))}</span></button>`).join(''):`<div class="empty"><svg viewBox="0 0 64 40"><path d="M6 28v-7l7-10h28l10 10h7v7M6 28h52M16 28a5 5 0 1 0 10 0M42 28a5 5 0 1 0 10 0M19 12l-4 9h30l-8-9z"/></svg>${TAB==='sold'?t('noSold'):TAB==='way'?t('noWay'):t('empty')}</div>`;
- const an=ANIM;ANIM=false;if(h===lastHtml&&!an)return;lastHtml=h;$('grid').classList.toggle('an',an);$('grid').innerHTML=h}
+ else h=L.length?L.map((c,i)=>`<button class="car b-${bk(c.mk)}" type="button" style="--i:${Math.min(i,12)}" data-id="${esc(c.id)}"><i class="sw" data-k="${esc(posterKey(c))}" data-col="${esc(c.col)}" style="--c:${esc(c.col)}"></i><div class="in"><div class="l1"><b>${esc(ttl(c))}</b></div><div class="l2">${esc(c.vin||'—')}</div><div class="l3"><span class="bp">${esc(c.mk)}</span><span>${esc(c.colN||'—')}</span>${bad(c)?'<i class="wn">⚠</i>':''}</div></div><span class="pill ${stc(c)}">${esc(emTxt(c))}</span></button>`).join(''):`<div class="empty"><svg viewBox="0 0 64 40"><path d="M6 28v-7l7-10h28l10 10h7v7M6 28h52M16 28a5 5 0 1 0 10 0M42 28a5 5 0 1 0 10 0M19 12l-4 9h30l-8-9z"/></svg>${TAB==='sold'?t('noSold'):TAB==='way'?t('noWay'):t('empty')}</div>`;
+ const an=ANIM;ANIM=false;if(h===lastHtml&&!an)return;lastHtml=h;$('grid').classList.toggle('an',an);$('grid').innerHTML=h;hydrate()}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}};
 $('cb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F.brand=b.dataset.b;ANIM=true;buzz();render()}};
 $('cz').onclick=e=>{const b=e.target.closest('[data-z],[data-m]');if(!b)return;if(b.dataset.z)F.zone=b.dataset.z;else F.month=b.dataset.m===ymNow()?'cur':b.dataset.m;ANIM=true;buzz();render()};
