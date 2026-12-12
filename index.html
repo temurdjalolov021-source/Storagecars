@@ -412,9 +412,10 @@ function chips(){const tc=cars.filter(c=>inTab(c,TAB)),brands=[...new Set(tc.map
    Если постера для модели нет — остаётся обычный шарик. */
 var POSTERS=null,PCACHE=new Map(),PIMG=new Map();
 const nk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9а-я]+/g,'');
-function posterKey(c){return nk(c.mk+' '+c.mo)}
-function findPoster(k){if(!POSTERS)return null;if(POSTERS[k])return POSTERS[k];
- const alt=Object.keys(POSTERS).find(x=>k.endsWith(x)||x.endsWith(k));return alt?POSTERS[alt]:null}
+const ptok=x=>String(x||'').toLowerCase().split(/[^a-z0-9а-я]+/).filter(Boolean);
+function posterKey(c){return [c.mk,c.mo,c.trim].join(' ').toLowerCase()}
+function findPoster(k){if(!POSTERS)return null;const ct=new Set(ptok(k));let best=null,bn=0;
+ for(const key in POSTERS){const kt=ptok(key);if(kt.length>bn&&kt.every(t=>ct.has(t))){best=POSTERS[key];bn=kt.length}}return best}
 function loadImg(src){if(PIMG.has(src))return PIMG.get(src);
  const p=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});PIMG.set(src,p);return p}
 const hex2=h=>{h=h.replace('#','');if(h.length<6)h=h.split('').map(x=>x+x).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
@@ -456,7 +457,7 @@ async function makePoster(c,P){
   if(recolor(id.data,mask,base,target))cx.putImageData(id,0,0)}
  const url=cv.toDataURL('image/webp',0.9);PCACHE.set(key,url);return url}
 async function loadPosters(){if(POSTERS)return;
- try{const r=await fetch('posters/posters.json',{cache:'no-cache'});const j=r.ok?await r.json():{};POSTERS={};Object.keys(j).forEach(k=>POSTERS[nk(k)]=j[k])}catch(e){POSTERS={}}}
+ try{const r=await fetch('posters/posters.json',{cache:'no-cache'});const j=r.ok?await r.json():{};POSTERS={};Object.keys(j).forEach(k=>POSTERS[k]=j[k])}catch(e){POSTERS={}}}
 async function hydrate(){
  await loadPosters();if(!Object.keys(POSTERS).length)return;
  document.querySelectorAll('#grid .sw[data-k]').forEach(async el=>{
